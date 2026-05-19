@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Translogistica</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: linear-gradient(135deg, #121f0d, #a4ebc6);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+.container {
+    background: white;
+    padding: 30px;
+    border-radius: 15px;
+    width: 360px;
+    text-align: center;
+}
+
+.header {
+    background: #60bb6b;
+    color: white;
+    padding: 10px;
+    border-radius: 10px;
+}
+
+.logo {
+    width: 140px;
+    margin-bottom: 10px;
+}
+
+input {
+    width: 95%;
+    padding: 10px;
+    margin: 8px 0;
+}
+
+button {
+    width: 95%;
+    padding: 10px;
+    background: linear-gradient(69deg, #0d180b, #80f38e);
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+
+.card {
+    margin-top: 15px;
+    background: #eef6ff;
+    padding: 15px;
+    border-radius: 12px;
+    text-align: left;
+}
+
+.admin-btn {
+    margin-top: 10px;
+    background: #333;
+}
+
+.modal {
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.6);
+    display: none;
+    justify-content: center;
+    align-items: center;
+}
+
+.modal-content {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container"> 
+
+    <div class="header">
+        <img src="logo.png" class="logo">
+        <h3>Translogistica</h3>
+    </div>
+
+    <h2>Consultar Pedido</h2>
+
+    <input type="number" id="id" placeholder="ID del pedido">
+    <input type="text" id="nombre" placeholder="Nombre">
+    <input type="email" id="correo" placeholder="Correo">
+
+
+    <button onclick="consultar()">Consultar</button>
+    
+
+    <div id="respuesta"></div>
+
+    <button class="admin-btn" onclick="abrirLogin()">⚙️ Admin</button>
+    <button class="usuarios-btn" onclick="abrirDosLogin()">⚙️ usuarios</button>
+</div>
+
+<div id="loginModal" class="modal">
+    <div class="modal-content">
+        <h3>Login</h3>
+        <input type="password" id="passwordAdmin">
+        <button onclick="verificarLogin()">Entrar</button>
+    </div>
+</div>
+
+<div id="loginDosModal" class="modal">
+    <div class="modal-content">
+        <h3>Ingreso a Usuarios</h3>
+        <input type="password" id="passwordUsuario">
+        <button onclick="verificarDosLogin()">Entrar</button>
+    </div>
+</div>
+<script>
+
+function consultar() {
+
+    const id = document.getElementById('id').value;
+    const nombre = document.getElementById('nombre').value;
+    const correo = document.getElementById('correo').value;
+
+    fetch(`http://localhost:3000/pedido/${id}`)
+    .then(res => res.json())
+    .then(data => {
+
+        if (!data.ok) {
+            document.getElementById('respuesta').innerHTML =
+                `<p>Pedido no encontrado</p>`;
+            return;
+        }
+
+        let color = "blue";
+
+        if (data.pedido.estado === "Entregado") color = "green";
+        else if (data.pedido.estado === "En camino") color = "orange";
+        else if (data.pedido.estado === "Retrasado") color = "red";
+
+        document.getElementById('respuesta').innerHTML = `
+            <div class="card">
+                <h3>Pedido ${id}</h3>
+                <p>Nombre: ${nombre}</p>
+                <p>Correo: ${correo}</p>
+                <p>Ubicación: ${data.pedido.ubicacion}</p>
+                <p style="color:${color}">Estado: ${data.pedido.estado}</p>
+            </div>
+        `;
+    });
+}
+
+function abrirLogin() {
+    document.getElementById('loginModal').style.display = "flex";
+}
+
+function abrirDosLogin() {
+    document.getElementById('loginDosModal').style.display = "flex";
+}
+
+function verificarLogin() {
+    const pass = document.getElementById('passwordAdmin').value;
+    if (pass === "Admin123") {
+        window.location.href = "admin.html";
+    } else {
+        alert("Contraseña incorrecta");
+    }
+}
+
+function verificarDosLogin() {
+    const pass = document.getElementById('passwordUsuario').value;
+    if (pass === "Usuario123") {
+         document.getElementById('loginDosModal').style.display = "none";
+        window.location.href = "usuarios.html";
+    } else {
+        alert("Contraseña incorrecta (Usuario)");
+    }
+}
+</script>
+
+</body>
+</html>

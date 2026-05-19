@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Usuarios - Translogistica</title>
+
+<style>
+
+body{
+    margin:0;
+    font-family: Arial;
+    background: linear-gradient(135deg, #121f0d, #a4ebc6);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+}
+
+.container {
+    background: white;
+    padding: 25px;
+    border-radius: 15px;
+    width: 90%;          /* ocupa el 90% del ancho disponible */
+    max-width: 400px;    /* pero nunca más de 400px */
+    text-align: center;
+}
+
+
+input{
+    box-sizing: border-box;
+    padding:10px;
+    margin:8px 0;
+}
+
+button{
+    box-sizing: border-box;
+    padding:10px;
+    margin-top:5px;
+    border:none;
+    cursor:pointer;
+    color:white;
+    background:#4a90e2;
+}
+
+button:hover{
+    background:#357abd;
+}
+
+.eliminar{
+    background:red;
+}
+
+.actualizar{
+    background:orange;
+}
+
+.consultar{
+    background:green;
+}
+
+.card{
+    margin-top:15px;
+    background:#eef6ff;
+    padding:10px;
+    border-radius:10px;
+    text-align:left;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>CRUD Usuarios</h2>
+
+    <input type="number" id="id" placeholder="ID">
+    <input type="text" id="nombre" placeholder="Nombre">
+    <input type="email" id="correo" placeholder="Correo">
+
+    <button onclick="insertar()">Insertar</button>
+
+    <button class="consultar" onclick="consultar()">
+        Consultar
+    </button>
+
+    <button class="actualizar" onclick="actualizar()">
+        Actualizar
+    </button>
+
+    <button class="eliminar" onclick="eliminarUsuario()">
+        Eliminar
+    </button>
+
+    <div id="respuesta"></div>
+
+</div>
+
+<script>
+
+
+function insertar(){
+
+    const nombre = document.getElementById('nombre').value;
+    const correo = document.getElementById('correo').value;
+
+    fetch('http://localhost:3000/usuario/insertar',{
+
+        method:'POST',
+
+        headers:{
+            'Content-Type':'application/json'
+        },
+
+        body: JSON.stringify({
+            nombre,
+            correo
+        })
+
+    })
+
+    .then(res => res.text())
+
+    .then(data => {
+
+        document.getElementById('respuesta').innerHTML =
+            `<div class="card">${data}</div>`;
+
+    });
+
+}
+
+
+function consultar(){
+
+    fetch('http://localhost:3000/usuario/consultar')
+
+    .then(res => res.json())
+
+    .then(data => {
+
+        console.log(data);
+
+        let texto = '';
+
+        data.forEach(usuario => {
+
+            texto += `
+                <div class="card">
+                    <p>ID: ${usuario.id}</p>
+                    <p>Nombre: ${usuario.nombre}</p>
+                    <p>Correo: ${usuario.correo}</p>
+                </div>
+            `;
+
+        });
+
+        document.getElementById('respuesta').innerHTML = texto;
+
+    })
+
+    .catch(error => {
+
+        console.log(error);
+
+        document.getElementById('respuesta').innerHTML =
+            "Error al consultar";
+
+    });
+
+}
+
+
+function actualizar(){
+
+    const id = document.getElementById('id').value;
+
+    const nombre = document.getElementById('nombre').value;
+
+    const correo = document.getElementById('correo').value;
+
+    fetch(`http://localhost:3000/usuario/update/${id}`,{
+
+        method:'PUT',
+
+        headers:{
+            'Content-Type':'application/json'
+        },
+
+        body: JSON.stringify({
+            nombre,
+            correo
+        })
+
+    })
+
+    .then(res => res.text())
+
+    .then(data => {
+
+        document.getElementById('respuesta').innerHTML =
+            `<div class="card">${data}</div>`;
+
+    });
+
+}
+
+
+function eliminarUsuario(){
+
+    const id = document.getElementById('id').value;
+
+    fetch(`http://localhost:3000/usuario/delete/${id}`,{
+
+        method:'DELETE'
+
+    })
+
+    .then(res => res.text())
+
+    .then(data => {
+
+        document.getElementById('respuesta').innerHTML =
+            `<div class="card">${data}</div>`;
+
+    });
+
+}
+
+</script>
+
+</body>
+</html>
