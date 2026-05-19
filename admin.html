@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Translogistica - Admin</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: #333;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+.container {
+    background: white;
+    padding: 20px;
+    border-radius: 15px;
+    width: 320px;
+    text-align: center;
+}
+
+input {
+    width: 90%;
+    padding: 10px;
+    margin: 8px 0;
+}
+
+button {
+    width: 95%;
+    padding: 10px;
+    background: #4a90e2;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #357abd;
+}
+
+#respuesta {
+    margin-top: 10px;
+}
+
+.volver-btn {
+    background: #888;
+    color: white;
+    margin-bottom: 10px;
+    width: 100px;
+}
+
+.volver-btn:hover {
+    background: #555;
+}
+</style>
+</head>
+
+<body>
+
+<button class="volver-btn" onclick="volver()">⬅️ Volver</button>
+
+<div class="container">
+
+    <h2>🛠️ Administrador</h2>
+
+
+    <input type="number" id="id" placeholder="ID">
+
+    <input type="text" id="ubicacion" placeholder="Ubicación">
+    <input type="text" id="nombre" placeholder="nombre">
+    <input type="text" id="estado" placeholder="Estado">
+
+    <button onclick="actualizar()">Actualizar Pedido</button>
+        <button onclick="enviarSaludo()">Enviar Saludo</button>
+
+    <div id="respuesta"></div>
+</div>
+
+<script>
+function volver() {
+    window.location.href = "index.html";
+}
+
+function actualizar() {
+
+    const id = document.getElementById('id').value;
+    const ubicacion = document.getElementById('ubicacion').value;
+    const nombre = document.getElementById('nombre').value; 
+    const estado = document.getElementById('estado').value;
+
+    fetch('http://localhost:3000/pedido', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, nombre, ubicacion, estado })
+    })
+    .then(res => res.json())
+    .then(data => {
+
+           console.log(data); 
+
+        document.getElementById('respuesta').innerHTML =
+            `Ubicación: ${data.pedido.ubicacion}, Estado: ${data.pedido.estado}`;
+    });
+}
+//post
+function enviarSaludo() {
+
+    const nombre = document.getElementById('nombre').value;
+
+    fetch('http://localhost:3000/pedido/saludo', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ nombre })
+    })
+    .then(res => res.json())
+    .then(data => {
+
+        console.log(data); 
+
+        document.getElementById('respuesta').innerHTML = `
+            <p>${data.mensaje}</p>
+        `;
+    });
+}
+
+</script>
+
+</body>
+</html>
